@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Space Shooter</title>
+  <style>
+    body { margin: 0; background: black; overflow: hidden; }
+    canvas { display: block; background: #000; }
+  </style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+let ship = { x: c.width/2, y: c.height - 50, w: 20, h: 20 };
+let bullets = [];
+let enemies = [];
+let keys = {};
+let score = 0;
+
+function spawnEnemy() {
+  enemies.push({x: Math.random()*c.width, y: -20, w: 20, h: 20});
+}
+setInterval(spawnEnemy, 900);
+
+window.onkeydown = e => keys[e.key] = true;
+window.onkeyup = e => keys[e.key] = false;
+window.onclick = () => bullets.push({x: ship.x, y: ship.y});
+
+function update() {
+  if (keys["ArrowLeft"]) ship.x -= 6;
+  if (keys["ArrowRight"]) ship.x += 6;
+  ship.x = Math.max(0, Math.min(c.width - ship.w, ship.x));
+
+  bullets.forEach(b => b.y -= 8);
+  enemies.forEach(e => e.y += 2);
+
+  bullets = bullets.filter(b => b.y > -10);
+  enemies = enemies.filter(e => e.y < c.height + 20);
+
+  enemies.forEach((e,i) => {
+    bullets.forEach((b,j) => {
+      if (b.x < e.x+e.w && b.x > e.x && b.y < e.y+e.h && b.y > e.y) {
+        enemies.splice(i,1); bullets.splice(j,1);
+        score += 10;
+      }
+    });
+    if (e.y > c.height - 30) {
+      alert("Game Over! Score: " + score);
+      location.reload();
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle = "white";
+  ctx.fillRect(ship.x, ship.y, ship.w, ship.h);
+
+  bullets.forEach(b => ctx.fillRect(b.x, b.y, 4, 10));
+
+  ctx.fillStyle = "red";
+  enemies.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.h));
+
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+}
+
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+loop();
+</script>
+
+</body>
+</html>
